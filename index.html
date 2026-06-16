@@ -1,0 +1,505 @@
+ft. 酥酥 ο(=•ω＜=)ρ⌒☆
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三國：謀定天下 - 同盟精鐵計算器</title>
+    <style>
+        /* 網頁背景：純淨無雜色的白底 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #FFFFFF;
+            font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+            color: #4A4A4A;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 540px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* ==========================================================================
+           主視覺：由 CSS 直接渲染的「彼岸花」同盟徽章（100% 不破圖）
+           ========================================================================== */
+        .alliance-logo-container {
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        .alliance-badge-css {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FCFAF7 0%, #F3EDE2 60%, #D4C3A3 90%, #8A2525 100%);
+            border: 4px double #C5B493;
+            box-shadow: 0 10px 28px rgba(138, 126, 102, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .alliance-badge-css:hover {
+            transform: scale(1.03);
+        }
+
+        .badge-scroll {
+            width: 65px;
+            height: 105px;
+            background-color: #FFFFFF;
+            border: 2px solid #C5B493;
+            border-radius: 4px;
+            box-shadow: inset 0 0 8px rgba(197, 180, 147, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .badge-scroll::before, .badge-scroll::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #8A2525;
+            top: 10px;
+        }
+        .badge-scroll::before { left: -18px; border-right: none; }
+        .badge-scroll::after { right: -18px; border-left: none; }
+
+        .badge-text {
+            font-family: "Kaiti TC", "Noto Serif CJK TC", "王漢宗中隸書繁", serif;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2C2C2C;
+            writing-mode: vertical-rl;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.1);
+            letter-spacing: 4px;
+        }
+
+        /* ==========================================================================
+           UI 介面與模式切換器 (Tabs)
+           ========================================================================== */
+        h1 {
+            font-size: 22px;
+            color: #A6926D;
+            margin: 15px 0 6px 0;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #A6A6A6;
+            margin: 0 0 25px 0;
+        }
+
+        .calc-panel {
+            background-color: #FFFFFF;
+            border: 1px solid #F3EDE2;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 12px 35px rgba(230, 213, 184, 0.15);
+            text-align: left;
+        }
+
+        .mode-tabs {
+            display: flex;
+            background-color: #FDFCF9;
+            border: 1px solid #E6D5B8;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #7A705A;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background-color: #E6D5B8;
+            color: #FFFFFF;
+        }
+
+        .row-grid {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .col-6 {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #7A705A;
+        }
+
+        select, input.standard-input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 1px solid #E6D5B8;
+            border-radius: 8px;
+            background-color: #FDFCF9;
+            color: #4A4A4A;
+            box-sizing: border-box;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        select {
+            text-align-last: center;
+        }
+
+        select:focus, input.standard-input:focus {
+            outline: none;
+            border-color: #C5B493;
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(230, 213, 184, 0.25);
+        }
+
+        .stepper-container {
+            display: flex;
+            align-items: center;
+            border: 1px solid #E6D5B8;
+            border-radius: 8px;
+            background-color: #FDFCF9;
+            overflow: hidden;
+            height: 40px;
+        }
+
+        .btn-step {
+            width: 40px;
+            height: 100%;
+            background-color: #F3EDE2;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: #7A705A;
+            cursor: pointer;
+        }
+
+        .btn-step:hover {
+            background-color: #E6D5B8;
+            color: #FFFFFF;
+        }
+
+        .stepper-input {
+            flex: 1;
+            height: 100%;
+            border: none;
+            background-color: transparent;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #4A4A4A;
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: #A6A6A6;
+            margin-top: 4px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, #E6D5B8, #C5B493);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(197, 180, 147, 0.25);
+            margin-top: 5px;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #D4C3A3, #B3A281);
+        }
+
+        .output-card {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #FDFCF9;
+            border: 1px solid #F3EDE2;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .output-header {
+            font-size: 13px;
+            color: #8A7E66;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .output-display {
+            font-size: 14px;
+            color: #555555;
+            margin-bottom: 6px;
+        }
+
+        .output-display strong {
+            font-size: 23px;
+            color: #C5B493;
+            margin: 0 4px;
+        }
+
+        .output-breakdown {
+            font-size: 12px;
+            color: #929292;
+            line-height: 1.6;
+            border-top: 1px dashed #E6D5B8;
+            padding-top: 10px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="alliance-logo-container">
+        <div class="alliance-badge-css">
+            <div class="badge-scroll">
+                <div class="badge-text">彼岸花</div>
+            </div>
+        </div>
+    </div>
+
+    <h1>三國：謀定天下 - 同盟精鐵計算器</h1>
+    <div class="subtitle">台灣澳服專用 ‧ 後勤推演系統</div>
+
+    <div class="calc-panel">
+
+        <div class="mode-tabs">
+            <button id="tab1" class="tab-btn active" onclick="switchMode('forecast')">推演累積產出</button>
+            <button id="tab2" class="tab-btn" onclick="switchMode('reverse')">回推所需時間</button>
+        </div>
+        
+        <div class="input-group">
+            <label for="currentIron">現有同盟精鐵數量</label>
+            <input class="standard-input" type="number" id="currentIron" min="0" value="0" oninput="this.value=Math.max(0, parseInt(this.value)||0); runIronCalculator();">
+        </div>
+
+        <div class="row-grid">
+            <div class="col-6">
+                <label for="allianceLvl">同盟等級 1-20</label>
+                <select id="allianceLvl" onchange="runIronCalculator()">
+                    <script>
+                        for(let lvl = 1; lvl <= 20; lvl++) {
+                            let selected = (lvl === 10) ? 'selected' : '';
+                            document.write(`<option value="${lvl}" ${selected}>第 ${lvl} 級 (精鐵 +${lvl * 6})</option>`);
+                        }
+                    </script>
+                </select>
+            </div>
+
+            <div class="col-6">
+                <label for="factoryCount">精鐵廠數量</label>
+                <div class="stepper-container">
+                    <button class="btn-step" type="button" onclick="adjustStepper(-1)">−</button>
+                    <input class="stepper-input" type="number" id="factoryCount" value="3" min="0" readonly>
+                    <button class="btn-step" type="button" onclick="adjustStepper(1)">+</button>
+                </div>
+                <div class="input-hint">* (每間每小時 +10)</div>
+            </div>
+        </div>
+
+        <div class="input-group" id="holderForecastTime">
+            <label for="targetHours">預計儲備時間 (小時)</label>
+            <input class="standard-input" type="number" id="targetHours" min="0" value="24" oninput="this.value=Math.max(0, parseInt(this.value)||0); runIronCalculator();">
+        </div>
+
+        <div class="input-group" id="holderReverseTarget" style="display: none;">
+            <label for="targetIronAmount">期望獲得的同盟精鐵總量</label>
+            <input class="standard-input" type="number" id="targetIronAmount" min="0" value="5000" oninput="this.value=Math.max(0, parseInt(this.value)||0); runIronCalculator();">
+        </div>
+
+        <button class="btn-submit" onclick="runIronCalculator()">開始推演收益</button>
+
+        <div class="output-card" id="outputReport">
+            <div class="output-header">📋 後勤推演報告</div>
+            <div class="output-display" id="mainOutputDisplay"></div>
+            <div class="output-breakdown" id="breakdownDetails"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentMode = 'forecast';
+
+    // 切換模式邏輯
+    function switchMode(mode) {
+        currentMode = mode;
+        if(mode === 'forecast') {
+            document.getElementById('tab1').classList.add('active');
+            document.getElementById('tab2').classList.remove('active');
+            document.getElementById('holderForecastTime').style.display = 'block';
+            document.getElementById('holderReverseTarget').style.display = 'none';
+        } else {
+            document.getElementById('tab1').classList.remove('active');
+            document.getElementById('tab2').classList.add('active');
+            document.getElementById('holderForecastTime').style.display = 'none';
+            document.getElementById('holderReverseTarget').style.display = 'block';
+        }
+        runIronCalculator(); 
+    }
+
+    // 增減計數器邏輯
+    function adjustStepper(amount) {
+        const input = document.getElementById('factoryCount');
+        let currentVal = parseInt(input.value) || 0;
+        let newVal = currentVal + amount;
+        if (newVal < 0) newVal = 0;
+        input.value = newVal;
+        runIronCalculator(); 
+    }
+
+    // 專供模式二使用的香港時區實質時間加法器
+    function calculateRealFutureTime(hoursToAdd, minutesToAdd) {
+        const currentTime = new Date();
+        currentTime.setHours(currentTime.getHours() + hoursToAdd);
+        currentTime.setMinutes(currentTime.getMinutes() + minutesToAdd);
+
+        const todayStr = new Date();
+        const midnightCurrent = new Date(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate());
+        const midnightToday = new Date(todayStr.getFullYear(), todayStr.getMonth(), todayStr.getDate());
+        const dayDiff = Math.round((midnightCurrent - midnightToday) / (1000 * 60 * 60 * 24));
+
+        let dayPrefix = "今天";
+        if (dayDiff === 1) dayPrefix = "明天";
+        else if (dayDiff === 2) dayPrefix = "後天";
+        else if (dayDiff > 2) dayPrefix = `${currentTime.getMonth() + 1}月${currentTime.getDate()}日`;
+        
+        const formatHour = String(currentTime.getHours()).padStart(2, '0');
+        const formatMin = String(currentTime.getMinutes()).padStart(2, '0');
+        
+        return `${dayPrefix} ${formatHour}:${formatMin}`;
+    }
+
+    // 核心計算器主邏輯
+    function runIronCalculator() {
+        const currentIron = parseInt(document.getElementById('currentIron').value) || 0;
+        const lvl = parseInt(document.getElementById('allianceLvl').value) || 1;
+        const factories = parseInt(document.getElementById('factoryCount').value) || 0;
+
+        const baseHourly = lvl * 6;
+        const factoryHourly = factories * 10;
+        const combinedHourlyRate = baseHourly + factoryHourly;
+
+        if (currentMode === 'forecast') {
+            // 【模式一：推演累積產出】
+            const hours = parseInt(document.getElementById('targetHours').value) || 0;
+            const estimatedAccumulated = combinedHourlyRate * hours;
+            const grandTotalIron = currentIron + estimatedAccumulated;
+
+            // 如果時間為 0 時，主標題顯示無需等待
+            if (hours === 0) {
+                document.getElementById('mainOutputDisplay').innerHTML = `
+                    已達標！<strong>無需等待</strong>
+                `;
+            } else {
+                document.getElementById('mainOutputDisplay').innerHTML = `
+                    預計總共擁有 <strong>${grandTotalIron.toLocaleString()}</strong> 同盟精鐵
+                `;
+            }
+            
+            // 下方詳細數據報告保持主公指定格式
+            document.getElementById('breakdownDetails').innerHTML = `
+                <strong>${hours} 小時之後</strong><br>
+                當前產出速度：<strong>${combinedHourlyRate}</strong> / 小時<br>
+                倉庫現有基礎：${currentIron.toLocaleString()} 精鐵<br>
+                未來累積產出：+${estimatedAccumulated.toLocaleString()} 精鐵<br>
+                （其中同盟 ${lvl} 級提供 ${baseHourly}/h，${factories} 間精鐵廠額外提供 ${factoryHourly}/h）
+            `;
+
+        } else {
+            // 【模式二：回推所需時間】
+            const targetIron = parseInt(document.getElementById('targetIronAmount').value) || 0;
+            const neededIron = targetIron - currentIron;
+
+            if (neededIron <= 0) {
+                const timeStringHKT = calculateRealFutureTime(0, 0);
+                document.getElementById('mainOutputDisplay').innerHTML = `
+                    已達標！<strong>無需等待</strong>
+                `;
+                document.getElementById('breakdownDetails').innerHTML = `
+                    目標期望總量為：<strong>${targetIron.toLocaleString()}</strong> 精鐵<br>
+                    目前現有庫存已滿足或超越此目標！<br>
+                    ━━━━━━━━━━━━━━━━━━━━━<br>
+                    ⏱️ 達標時間點：<br>
+                    香港時區（HKT）：<strong style="color: #A6926D; font-size: 15px;">${timeStringHKT} (即現在)</strong>
+                `;
+            } else if (combinedHourlyRate === 0) {
+                document.getElementById('mainOutputDisplay').innerHTML = `
+                    <strong>無法累積</strong>
+                `;
+                document.getElementById('breakdownDetails').innerHTML = `
+                    當前同盟時薪產出為 0。請提升同盟等級或建造精鐵廠以啟動產出。
+                `;
+            } else {
+                const exactHoursNeeded = neededIron / combinedHourlyRate;
+                const displayHours = Math.floor(exactHoursNeeded);
+                const displayMinutes = Math.round((exactHoursNeeded - displayHours) * 60);
+                const timeStringHKT = calculateRealFutureTime(displayHours, displayMinutes);
+
+                document.getElementById('mainOutputDisplay').innerHTML = `
+                    尚需 <strong>${displayHours}</strong> 小時 <strong>${displayMinutes}</strong> 分鐘
+                `;
+                
+                document.getElementById('breakdownDetails').innerHTML = `
+                    目標精鐵總量：<strong>${targetIron.toLocaleString()}</strong> 精鐵<br>
+                    目前欠缺數量：${neededIron.toLocaleString()} 精鐵 (產出速度 ${combinedHourlyRate}/h)<br>
+                    ━━━━━━━━━━━━━━━━━━━━━<br>
+                    ⏱️ 預計達標時間點：<br>
+                    香港時區（HKT）：<strong style="color: #A6926D; font-size: 15px;"> ${timeStringHKT}</strong>
+                `;
+            }
+        }
+    }
+
+    // 初始化自動跑一次
+    window.onload = function() {
+        runIronCalculator();
+    };
+</script>
+
+</body>
+</html>
